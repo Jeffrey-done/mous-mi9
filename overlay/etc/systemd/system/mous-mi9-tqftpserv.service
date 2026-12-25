@@ -1,0 +1,8 @@
+[Unit]
+Description=tqftpserv
+After=local-fs.target
+[Service]
+WorkingDirectory=/var/lib/tqftpserv
+ExecStart=/opt/mous-mi9/bin/tqftpserv -d
+Restart=on-failure
+RestartSec=3

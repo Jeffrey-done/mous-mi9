@@ -1,0 +1,9 @@
+[Unit]
+Description=mous-mi9 rescue USB ethernet 172.16.42.1
+After=systemd-udevd.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/mous-mi9/usb-gadget.sh
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target

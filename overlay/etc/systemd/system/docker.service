@@ -1,0 +1,13 @@
+[Unit]
+Description=Docker daemon (static binaries)
+After=network-online.target mous-mi9-usb-gadget.service
+Wants=network-online.target
+[Service]
+ExecStart=/usr/local/bin/dockerd --host=unix:///run/docker.sock --data-root=/var/lib/docker
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+Delegate=yes
+KillMode=process
+[Install]
+WantedBy=multi-user.target

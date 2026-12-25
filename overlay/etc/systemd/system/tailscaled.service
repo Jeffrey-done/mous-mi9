@@ -1,0 +1,12 @@
+[Unit]
+Description=Tailscale daemon
+After=network-pre.target
+[Service]
+ExecStart=/usr/local/bin/tailscaled --state=/var/lib/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock
+ExecStopPost=/usr/local/bin/tailscaled --cleanup
+Restart=on-failure
+RestartSec=5
+RuntimeDirectory=tailscale
+StateDirectory=tailscale
+[Install]
+WantedBy=multi-user.target

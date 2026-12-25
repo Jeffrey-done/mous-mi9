@@ -1,0 +1,8 @@
+[Unit]
+Description=mous-mi9 charge limit 80%
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/mous-mi9/charge-limit.sh
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target

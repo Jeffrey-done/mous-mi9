@@ -1,0 +1,10 @@
+[Unit]
+Description=mous-mi9 Wi-Fi ath10k load after WLFW
+After=mous-mi9-register.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/mous-mi9/wifi-up.sh
+RemainAfterExit=yes
+TimeoutStartSec=300
+[Install]
+WantedBy=multi-user.target

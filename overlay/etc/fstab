@@ -1,0 +1,2 @@
+# root already mounted by initramfs
+PARTLABEL=userdata / ext4 defaults,noatime,nofail,x-systemd.device-timeout=5 0 1

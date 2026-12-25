@@ -1,0 +1,7 @@
+[Unit]
+Description=rmtfs (patched, modem_fsg_oem)
+After=local-fs.target
+[Service]
+ExecStart=/opt/mous-mi9/bin/rmtfs -r -s -o /dev/disk/by-partlabel
+Restart=on-failure
+RestartSec=3

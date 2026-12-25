@@ -1,0 +1,16 @@
+[Unit]
+Description=magpie model pool gateway (config imported after first boot, no secrets in image)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/var/lib/magpie/.config/magpie
+[Service]
+Environment=HOME=/var/lib/magpie
+Environment=MAGPIE_ADDR=127.0.0.1:3425
+Environment=DISABLE_AUTOUPDATER=1
+ExecStart=/usr/local/bin/magpie serve
+WorkingDirectory=/var/lib/magpie
+Restart=on-failure
+RestartSec=10
+StateDirectory=magpie
+[Install]
+WantedBy=multi-user.target

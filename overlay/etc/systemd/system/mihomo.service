@@ -1,0 +1,10 @@
+[Unit]
+Description=mihomo proxy
+After=network.target
+ConditionPathExists=/etc/mihomo/config.yaml
+[Service]
+ExecStart=/usr/local/bin/mihomo -d /etc/mihomo
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

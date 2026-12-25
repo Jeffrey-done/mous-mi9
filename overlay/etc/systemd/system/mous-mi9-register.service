@@ -1,0 +1,11 @@
+[Unit]
+Description=mous-mi9 modem idle 600s + provisioning + online
+After=mous-mi9-modem.service
+Requires=mous-mi9-modem.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/mous-mi9/register.sh
+RemainAfterExit=yes
+TimeoutStartSec=1800
+[Install]
+WantedBy=multi-user.target

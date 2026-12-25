@@ -1,0 +1,70 @@
+#!/bin/busybox sh
+# mous-mi9 boot-v8 initramfs init
+# v5 root cause: Alpine busybox-static 1.37 has no telnetd/nc applet, so the
+# v5 `telnetd -l /bin/sh` silently did nothing. v6 uses busybox32 (official
+# busybox 1.31.0 armv8l, has telnetd; kernel CONFIG_COMPAT=y) plus ncshell
+# (aarch64 static TCP shell on 2323) as dual insurance, both supervised.
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+/bin/busybox --install -s /bin
+mark() {
+  echo ""
+  echo "########################################"
+  echo "### MOUS-MI9-V8 STAGE: $1"
+  echo "########################################"
+  sleep "${2:-2}"
+}
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts -o gid=5,mode=620
+mount -t configfs configfs /config
+mark "1-INITRAMFS-REACHED"
+uname -a
+mkdir -p /sys/fs/pstore && mount -t pstore pstore /sys/fs/pstore && ls -la /sys/fs/pstore
+mark "2-PSTORE-MOUNTED"
+insmod /lib/modules/qcom-wdt.ko && echo "MOUS-MI9-V8 wdt loaded"
+if [ -e /dev/watchdog ]; then
+  ( exec 3>/dev/watchdog; while true; do echo V >&3; sleep 10; done ) &
+  echo "MOUS-MI9-V8 watchdog petting"
+fi
+mark "3-WATCHDOG"
+for m in libcomposite u_ether usb_f_ecm usb_f_rndis usb_f_acm; do insmod /lib/modules/$m.ko && echo "MOUS-MI9-V8 loaded $m"; done
+mark "4-GADGET-MODULES"
+G=/config/usb_gadget/g1
+mkdir -p $G/strings/0x409 $G/configs/c.1/strings/0x409 $G/functions/ecm.usb0 $G/functions/rndis.usb0 $G/functions/acm.usb0
+echo 0x18d1 > $G/idVendor; echo 0x4ee7 > $G/idProduct
+echo mous-mi9 > $G/strings/0x409/product
+echo mous > $G/strings/0x409/manufacturer
+echo 0123456789 > $G/strings/0x409/serialnumber
+echo "mous-mi9" > $G/configs/c.1/strings/0x409/configuration
+ln -s $G/functions/ecm.usb0 $G/configs/c.1/
+ln -s $G/functions/rndis.usb0 $G/configs/c.1/
+ln -s $G/functions/acm.usb0 $G/configs/c.1/
+echo "MOUS-MI9-V8 UDC list:"; ls /sys/class/udc
+UDC=$(ls /sys/class/udc | head -1)
+echo "MOUS-MI9-V8 binding UDC=$UDC"
+echo $UDC > $G/UDC && echo "MOUS-MI9-V8 GADGET BOUND"
+mark "5-GADGET-BOUND"
+sleep 2
+for i in 1 2 3 4 5; do ip link show usb0 >/dev/null 2>&1 && break; sleep 1; done
+ip link set lo up
+ip link set usb0 up
+ip addr add 172.16.42.1/24 dev usb0
+ip addr show usb0
+mark "6-USB0-UP-172.16.42.1"
+# Dual shell insurance, both supervised so a crash does not lose access:
+#  - telnetd (busybox32) on port 23, login shell /bin/sh
+#  - ncshell (aarch64 static) on port 2323, raw /bin/sh -i
+( while true; do /bin/busybox32 telnetd -F -l /bin/sh; echo "MOUS-MI9-V8 telnetd exited, restarting"; sleep 1; done ) &
+echo "MOUS-MI9-V8 telnetd started (port 23)"
+( while true; do /bin/ncshell; echo "MOUS-MI9-V8 ncshell exited, restarting"; sleep 1; done ) &
+echo "MOUS-MI9-V8 ncshell started (port 2323)"
+sleep 2
+netstat -ltn 2>/dev/null || cat /proc/net/tcp
+dmesg | tail -80
+mark "7-SHELL-READY telnet=172.16.42.1:23 ncshell=172.16.42.1:2323" 2
+chmod +x /probe.sh
+/probe.sh &
+echo "MOUS-MI9-V8 probe started in background, log /tmp/probe.log"
+while true; do sleep 3600; done

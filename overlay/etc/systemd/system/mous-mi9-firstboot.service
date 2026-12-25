@@ -1,0 +1,11 @@
+[Unit]
+Description=mous-mi9 first boot setup
+ConditionPathExists=!/var/lib/mous-mi9/firstboot.done
+After=local-fs.target
+Before=sshd.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/mous-mi9/firstboot.sh
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target

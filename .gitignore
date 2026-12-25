@@ -1,0 +1,7 @@
+*.img
+*.dtb
+*.tar.gz
+*.mbn
+*.mdt
+secrets.env
+authorized_keys

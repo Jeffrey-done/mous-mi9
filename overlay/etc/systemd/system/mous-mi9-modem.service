@@ -1,0 +1,11 @@
+[Unit]
+Description=mous-mi9 modem bring-up (v18 sequence)
+After=systemd-udevd.service local-fs.target
+Before=mous-mi9-register.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/mous-mi9/modem-up.sh
+RemainAfterExit=yes
+TimeoutStartSec=600
+[Install]
+WantedBy=multi-user.target

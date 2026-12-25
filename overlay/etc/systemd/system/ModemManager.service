@@ -1,0 +1,11 @@
+[Unit]
+Description=ModemManager (musl build from stage1)
+After=dbus.service mous-mi9-register.service
+[Service]
+Type=dbus
+BusName=org.freedesktop.ModemManager1
+ExecStart=/opt/mous-mi9/bin/ModemManager
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
